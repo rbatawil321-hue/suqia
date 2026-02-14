@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سقيا التوازن - عجمان</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap');
+        body { font-family: 'Tajawal', sans-serif; background-color: #f0f4f8; }
+        .page { display: none; }
+        .page-active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .nav-active { color: #2563eb; }
+    </style>
+</head>
+<body class="pb-24">
+
+    <header class="bg-blue-600 text-white p-6 shadow-lg rounded-b-[2rem] sticky top-0 z-50">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold italic">💧 سُقيا التوازن</h1>
+                <p class="text-[10px] opacity-90">نظام الربط الذكي لمساجد عجمان</p>
+            </div>
+            <i class="fa-solid fa-droplet text-xl"></i>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4">
+        
+        <section id="p-home" class="page page-active space-y-6">
+            <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-blue-500">
+                <h2 class="font-bold mb-4 text-blue-800"><i class="fa-solid fa-mosque ml-2"></i>تحديث الحالة (للإمام)</h2>
+                
+                <select id="mosqueList" class="w-full p-3 border rounded-xl mb-4 bg-gray-50 outline-none">
+                    <option value="مسجد الخير">مسجد الخير (مشيرف)</option>
+                    <option value="مسجد آمنة بنت الخطاب">مسجد آمنة بنت الخطاب (النعيمية)</option>
+                    <option value="مسجد الشيخ زايد">مسجد الشيخ زايد (الجرف)</option>
+                    <option value="جامع هاجر">جامع هاجر (المويهات)</option>
+                </select>
+
+                <div class="flex gap-4">
+                    <button onclick="updateStatus('فائض')" class="flex-1 bg-green-500 text-white py-3 rounded-xl font-bold shadow-lg shadow-green-100">فائض (+)</button>
+                    <button onclick="updateStatus('نقص')" class="flex-1 bg-red-500 text-white py-3 rounded-xl font-bold shadow-lg shadow-red-100">نقص (-)</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-md border-t-4 border-green-500">
+                <h2 class="font-bold mb-4 text-green-800"><i class="fa-solid fa-list-check ml-2"></i>حالة المساجد اللحظية</h2>
+                <div id="mapArea" class="space-y-3">
+                </div>
+            </div>
+        </section>
+
+        <section id="p-map" class="page space-y-4">
+            <div class="bg-white p-10 rounded-2xl border text-center">
+                <i class="fa-solid fa-map-location-dot text-5xl text-blue-200 mb-4"></i>
+                <h3 class="font-bold">خريطة عجمان الحية</h3>
+                <p class="text-xs text-gray-400 mt-2">جاري تحديد مواقع النقص والفائض في الروضة والنعيمية</p>
+                <button onclick="window.open('https://www.google.com/maps')" class="mt-6 w-full bg-blue-600 text-white py-3 rounded-xl font-bold">فتح خرائط جوجل</button>
+            </div>
+        </section>
+
+        <section id="p-vols" class="page space-y-4">
+            <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                <h3 class="font-bold text-center mb-4"><i class="fa-solid fa-medal text-amber-500"></i> قائمة المتصدرين</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between p-3 bg-gray-50 rounded-lg"><span>سلطان الشامسي</span><span class="font-bold text-blue-600">120 كرتون</span></div>
+                    <div class="flex justify-between p-3 bg-gray-50 rounded-lg"><span>محمد الحوسني</span><span class="font-bold text-blue-600">95 كرتون</span></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t flex justify-around p-4 z-50">
+        <button onclick="nav('home')" id="n-home" class="nav-active flex flex-col items-center gap-1">
+            <i class="fa-solid fa-hand-holding-droplet"></i>
+            <span class="text-[10px] font-bold">السقيا</span>
+        </button>
+        <button onclick="nav('map')" id="n-map" class="text-gray-400 flex flex-col items-center gap-1">
+            <i class="fa-solid fa-map"></i>
+            <span class="text-[10px] font-bold">الخريطة</span>
+        </button>
+        <button onclick="nav('vols')" id="n-vols" class="text-gray-400 flex flex-col items-center gap-1">
+            <i class="fa-solid fa-users"></i>
+            <span class="text-[10px] font-bold">المتطوعين</span>
+        </button>
+    </nav>
+
+    <script>
+        const mosques = [
+            { name: "مسجد الخير", status: "متوازن", qty: 0 },
+            { name: "مسجد آمنة بنت الخطاب", status: "متوازن", qty: 0 },
+            { name: "مسجد الشيخ زايد", status: "متوازن", qty: 0 },
+            { name: "جامع هاجر", status: "متوازن", qty: 0 }
+        ];
+
+        function nav(p) {
+            document.querySelectorAll('.page').forEach(el => el.classList.remove('page-active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('nav-active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.add('text-gray-400'));
+            document.getElementById('p-' + p).classList.add('page-active');
+            document.getElementById('n-' + p).classList.add('nav-active');
+            document.getElementById('n-' + p).classList.remove('text-gray-400');
+        }
+
+        function renderMap() {
+            const container = document.getElementById('mapArea');
+            container.innerHTML = '';
+            mosques.forEach(m => {
+                const color = m.status === 'فائض' ? 'bg-green-50 text-green-700 border-green-100' : 
+                              m.status === 'نقص' ? 'bg-red-50 text-red-700 border-red-100 animate-pulse' : 'bg-gray-50 text-gray-500 border-gray-100';
+                container.innerHTML += `
+                    <div class="p-4 border rounded-xl flex justify-between items-center \${color}">
+                        <div><div class="font-bold text-sm">\${m.name}</div><div class="text-[10px] uppercase">\${m.status}</div></div>
+                        <div class="font-bold">\${m.qty > 0 ? '+' : ''}\${m.qty}</div>
+                    </div>`;
+            });
+        }
+
+        function updateStatus(type) {
+            const selected = document.getElementById('mosqueList').value;
+            const m = mosques.find(ms => ms.name === selected);
+            if(m) {
+                m.status = type;
+                m.qty = type === 'فائض' ? 20 : -15;
+                renderMap();
+                if(type === 'نقص') alert("تم إرسال تنبيه للمتطوعين: " + selected + " يحتاج تزويد!");
+            }
+        }
+        renderMap();
+    </script>
+</body>
+</html>
